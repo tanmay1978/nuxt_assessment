@@ -1,9 +1,13 @@
 <template>
+    <!-- Use the 'grid' layout for this page, which provides a structured layout for displaying game items and controls -->
     <div>
+        <!-- Controls slot for sorting options, aligned to the right -->
         <div class="header">
             <h1>{{ game?.title }}</h1>
             <NuxtLink to="/">Back to Games</NuxtLink>
         </div>
+
+        <!-- Display game details, including description, cover image, release date, average rating, developer, publisher, and genre -->
         <p>{{ game?.description }}</p>
         <Image :src="imageUrl" alt="Game Image" width="100%" height="300" class="game-image" />
         <p>Release Date: {{ game?.release_date }}</p>
@@ -14,6 +18,7 @@
 
         <hr>
 
+        <!-- Reviews section, displaying a list of reviews for the game, including review text, rating, and the username of the reviewer -->
         <div class="reviews">
             <h2>Reviews</h2>
             <ul>
@@ -28,10 +33,15 @@
 </template>
 
 <script lang="ts" setup>
+    import { computed } from 'vue'
+    
+    // Import the fetchGameById function from the useGames composable to fetch game details based on the game ID from the route parameters
     const gameid = useRoute().params.gameid
 
+    // Fetch game data using useAsyncData, which allows for server-side rendering and reactive data fetching. The key for the cache is based on the game ID to ensure unique caching for each game.
     const { data: game, pending, error } = await useAsyncData(`game-${gameid}`, () => fetchGameById(Number(gameid)))
 
+    // Compute the average rating for the game by calculating the mean of the ratings from the reviews, and format it to one decimal place. If there are no reviews, return 'N/A'.
     const avg_rating = computed(() => {
         const rating = game.value?.reviews.reduce((sum, review) => sum + review.rating, 0) / game.value?.reviews.length
         if (rating === null || rating === undefined) {
@@ -40,14 +50,16 @@
         return rating.toFixed(1)
     })
 
-    console.log('Fetched game data:', game.value)
-
+    // Base URL for the API, read from environment variables for flexibility across different environments (development, staging, production)
     const API_BASE = import.meta.env.VITE_API_BASE_URL
 
+    // Compute the image URL for the game by constructing it from the API base URL and the game's cover image. If there is no cover image, it will fallback to an empty string, which will trigger the Image component's fallback mechanism.
     const imageUrl = computed(() => `${API_BASE}${game.value?.images?.find(img => img.image_type === 'Cover')?.image_url}`)
 
+    // Compute the reviews for the game, returning an empty array if there are no reviews to ensure that the reviews section can still render without errors.
     const reviews = computed(() => game.value?.reviews || [])
 
+    // Define the page metadata, specifying that this page should use the 'details' layout, which is a simple layout for displaying detailed information about a single game.
     definePageMeta({
         layout: 'details'
     })

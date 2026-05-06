@@ -1,4 +1,5 @@
 <template>
+    <!-- A card component that displays game information, including an image, title, release date, rating, and genre. The card is clickable and links to the game's detail page. -->
     <NuxtLink :to="`/${props.game.id}`" class="card-link">
         <div class="game-card">
             <Image :src="imageUrl" alt="Generated Image 1" class="my-image" width="400" height="300" />
@@ -19,18 +20,22 @@
     import { computed } from 'vue'
     import type { GameResponse } from '../composables/useGames'
 
+    // Define the structure of the props expected by the GameCard component, which includes a game object of type GameResponse
     interface GameCardProperties {
         game: GameResponse
     }
     
+    // Base URL for the API, read from environment variables for flexibility across different environments (development, staging, production)
     const API_BASE = import.meta.env.VITE_API_BASE_URL
     
+    // Define the props for the GameCard component using defineProps, which allows us to access the game data passed to this component
     const props = defineProps<GameCardProperties>()
 
-        console.log('Genres for game:', props.game.genre.name)
-
+    // Compute the image URL for the game by constructing it from the API base URL and the game's ID, specifying dimensions for the image
     const imageUrl = computed(() => `${API_BASE}/media/${props.game.id}?w=400&h=300`)
 
+
+    // Compute the average rating for the game by calculating the mean of the ratings from the reviews, and format it to one decimal place. If there are no reviews, return 'N/A'.
     const avg_rating = computed(() => {
         const rating = props.game.reviews.reduce((sum, review) => sum + review.rating, 0) / props.game.reviews.length
         if (rating === null || rating === undefined) {

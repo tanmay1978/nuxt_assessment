@@ -1,9 +1,11 @@
 import { ref } from 'vue';
 
+// Define the structure of the response for game IDs and game details
 interface GameIdResponse {
   ids: number[];
 }
 
+// Define the structure of the game details response, including nested genre information
 export interface GameResponse {
     id: number;
     title: string;
@@ -16,11 +18,12 @@ export interface GameResponse {
         updatedAt: string;
     };
     reviews: number;
-  // add other fields your UI needs
 }
 
+// Base URL for the API, read from environment variables for flexibility across different environments (development, staging, production)
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
+// Helper function to shuffle an array in-place
 function shuffleArray<T>(items: T[]): T[] {
   const array = [...items];
   for (let i = array.length - 1; i > 0; i--) {
@@ -30,6 +33,7 @@ function shuffleArray<T>(items: T[]): T[] {
   return array;
 }
 
+// Fetch game IDs within a specified date range by making a GET request to the API endpoint
 export async function fetchGameIdsByDateRange(from: string, to: string): Promise<number[]> {
   const response = await $fetch<GameIdResponse>(
     `/api/v1/games/by-date-range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
@@ -38,11 +42,13 @@ export async function fetchGameIdsByDateRange(from: string, to: string): Promise
   return response.ids;
 }
 
+// Fetch a specific game by its ID by making a GET request to the API endpoint and returning the game details
 export async function fetchGameById(id: number): Promise<GameResponse> {
   const response = await $fetch<GameResponse>(`/api/v1/games/${id}`, { baseURL: API_BASE });
   return response.data;
 }
 
+// Fetch a specified number of random games from a defined date range by first fetching all game IDs, shuffling them, and then fetching details for the selected IDs
 export async function fetchRandomGamesFromDateRange(count = 15): Promise<GameResponse[]> {
   const ids = await fetchGameIdsByDateRange('2015-01-01', '2017-12-31');
   const selectedIds = shuffleArray(ids).slice(0, count);
